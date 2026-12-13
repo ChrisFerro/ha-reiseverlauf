@@ -247,8 +247,8 @@ Campingplatz stand und weitere Ereignisse. So lässt sich die Reise auf einen Bl
   Position bekommen die Position aus den Rohdaten zu ihrer Zeit, sonst kein Symbol.
 - **Ziel auf Stellplatz:** Nach dem Ende einer Reise eine Ortsabfrage für das Ziel (`async_stay_name`, wie die
   Standorte der Tour, 1 s nach der Titelabfrage). Statistik: Zeile „Stellplatz: Camping Seeblick“.
-- **Manueller Export:** Start, Ziel bzw. Stellplatz, Diesel und Gas aus dem Fahrtenbuch im Zeitraum; keine Halte,
-  keine Fähre.
+- **Manueller Export:** Start, Ziel bzw. Stellplatz, Diesel und Gas aus dem Fahrtenbuch im Zeitraum; seit
+  13.12.2026 auch Halte und Fähren der aufgezeichneten Reisen (siehe [feat-03-export.md](feat-03-export.md) 5.7).
 - **Tour:** Start, Ziel, Übernachtungen (Stellplatz-Symbol statt oranger Punkte; aufeinanderfolgende Nächte am selben
   Standort ein Symbol), Diesel und Gas aus dem Fahrtenbuch im Tour-Zeitraum, Fähren aus den Halten der Reisen (Rohdaten
   der Tour). Keine Halte.

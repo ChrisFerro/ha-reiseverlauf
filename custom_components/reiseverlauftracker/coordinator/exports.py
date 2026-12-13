@@ -112,6 +112,8 @@ class ExportInfo:
     ferry_km: float = 0.0
     """Distance on ferries, not part of `distance_km` (docs/features/feat-12-kartensymbole.md 5.10)."""
     ferry_time: timedelta = timedelta()
+    covered_trip: datetime | None = None
+    """Start of the recognised trip whose stops and figures a manual export took over (feat-03 5.7)."""
 
     @property
     def is_tour(self) -> bool:
@@ -177,6 +179,7 @@ class ExportInfo:
             "arrival_stay": self.arrival_stay,
             "ferry_km": self.ferry_km,
             "ferry_time_s": self.ferry_time.total_seconds(),
+            "covered_trip": self.covered_trip.isoformat() if self.covered_trip else None,
         }
 
     @classmethod
@@ -215,6 +218,7 @@ class ExportInfo:
             arrival_stay=data.get("arrival_stay"),
             ferry_km=data.get("ferry_km") or 0.0,
             ferry_time=timedelta(seconds=data.get("ferry_time_s") or 0),
+            covered_trip=_optional_datetime(data.get("covered_trip")),
         )
 
 

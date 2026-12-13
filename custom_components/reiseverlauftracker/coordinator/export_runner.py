@@ -63,6 +63,7 @@ async def async_export(
     logbook: LogbookFigures | None = None,
     counter_start: TrackCounters | None = None,
     markers: tuple[MapMarker, ...] = (),
+    covered_trip: datetime | None = None,
 ) -> ExportInfo:
     """
     Export one trip; an earlier export in the same folder is replaced.
@@ -91,7 +92,17 @@ async def async_export(
     )
     folder = folder or f"{start.astimezone(tz):%Y-%m-%d_%H%M}"
     return await hass.async_add_executor_job(
-        _export_sync, media_base(hass, settings), folder, data, options, raw, start, end, automatic, counter_start
+        _export_sync,
+        media_base(hass, settings),
+        folder,
+        data,
+        options,
+        raw,
+        start,
+        end,
+        automatic,
+        counter_start,
+        covered_trip,
     )
 
 
@@ -263,6 +274,7 @@ def _export_sync(
     end: datetime,
     automatic: bool,
     counter_start: TrackCounters | None,
+    covered_trip: datetime | None = None,
 ) -> ExportInfo:
     remove_files(base, folder, set(ExportFile))
     path = base / folder
@@ -287,6 +299,7 @@ def _export_sync(
         stops=options.stops,
         logbook=options.logbook,
         counter_start=counter_start,
+        covered_trip=covered_trip,
         base_map=(
             BaseMapRef(result.base_map.name, result.projection)
             if result.base_map is not None and result.projection is not None

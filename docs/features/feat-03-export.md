@@ -70,13 +70,26 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 
 - Fahrt vom 31.10.2026: Strecke bis v0.1.4 109,2 km, seit v0.1.5 84,2 km (Tacho 84 km; OSRM-Abgleich 84,0 km).
 - Höhe geprüft gegen EU-DEM (25 m): GPS-Höhe weicht im Mittel 1,4 m ab (80 % innerhalb ±6 m).
-- Ein manueller Export enthält keine Halte (siehe [feat-02-halte.md](feat-02-halte.md) 4).
+- Ein manueller Export enthielt bis v0.3.8 keine Halte und keine Fahrtenbuch-Angaben (Rückreise 06.12.2026: im
+  manuellen Gesamtbild fehlten Kilometerstand, Verbrauch und Kosten); seit 13.12.2026 siehe 5.7.
 
 ## 4. Offene Fragen
 
 - **Neu-Export aus Rohdaten** (Idee, noch nicht umgesetzt): `exportieren` liest nur den Recorder. Würde es stattdessen
   `<Name>_rohdaten.json` lesen, ließen sich auch Exporte erstellen, die älter sind als die Aufbewahrungszeit des
   Recorders. Übernommen aus den früheren „Future Considerations“ in `DECISIONS.md`.
+- **Fehlende Kartenkacheln nachholen** (aufgenommen 13.12.2026): Beim automatischen Export der Rückreise vom
+  06.12.2026 fehlten Kacheln in der Karte, vermutlich wegen schlechter Internetverbindung im Wohnmobil. Der Export
+  zählt fehlende Kacheln (`missing_tiles`, `export/map.py`) und lässt sie leer, merkt sich das aber nicht. Behoben
+  wird es bisher nur von Hand mit „Karte neu zeichnen“ (siehe [feat-12-kartensymbole.md](feat-12-kartensymbole.md)
+  6.8). Zu klären:
+  1. Soll die Integration fehlende Kacheln in `export.json` vermerken und die Karte später selbst neu zeichnen?
+  2. Wann: nach festen Abständen (z. B. 30 min, 2 h, 12 h), sobald OpenStreetMap wieder erreichbar ist, oder erst
+     nach der nächsten Reise? Wie oft höchstens (Kachel-Richtlinie von OpenStreetMap: nur einzelne Läufe)?
+  3. Soll es einen Hinweis geben, z. B. Attribut an der letzten Reise, Reparatur-Hinweis in Home Assistant oder
+     Feld im Event `_beendet`, damit die Push-Nachricht „Karte unvollständig“ melden kann?
+  4. Soll eine nachträglich vervollständigte Karte eine Nachricht auslösen, oder still ersetzt werden?
+  5. Gilt das auch für manuelle Exporte und Touren?
 
 ## 5. Entscheidungen
 
@@ -99,3 +112,15 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 6. ~~Auswahl beim Aufräumen~~ – entschieden (09.10.2026, früher 9.12): `select.export_auswahl` (alle Exporte +
    „Alle Exporte“, aktualisiert nach Export/Löschen) und Dienst `aufraeumen` (Export, Dateitypen als
    Mehrfachauswahl inkl. Rohdaten). Keine Schalter-Entitäten für Dateitypen.
+7. ~~Halte und Fahrtenbuch im manuellen Export~~ – entschieden (13.12.2026): Liegt genau eine erkannte Reise
+   vollständig im Zeitraum (Toleranz 5 min an Anfang und Ende, keine weitere Reise und nicht die laufende im
+   Zeitraum), übernimmt der manuelle Export Halte und Fahrtenbuch-Zahlen ihres automatischen Exports; Symbole der
+   Tankstopps wie dort (Einträge der Reise inkl. Ankunft). `export.json` merkt sich diese Reise (`covered_trip`),
+   damit „Karte neu zeichnen“ dieselben Symbole nimmt. Sonst aus dem Zeitraum: Halte ab der Mindestdauer aus den
+   automatischen Exporten der Reisen, ergänzt um die im Fahrtenbuch gespeicherten; Kilometerstand an beiden Enden
+   aus der letzten Ablesung plus Zählerstand zu der Zeit (wie bei Nachträgen, ggf. geschätzt), Tank- und Gasstopps
+   im Zeitraum, Reisekosten der darin beginnenden Reisen (gleiche Toleranz) und Kosten ohne Reise an seinen Tagen,
+   Ø-Verbrauch bis zum Ende. Momentaufnahme: Nachträge und Korrekturen erneuern einen manuellen Export nicht.
+   Bekannte Grenze: Enthält der Zeitraum außer einer exportierten Reise noch eine ohne automatischen Export
+   (fehlgeschlagen, weil ohne Bewegung, oder gerade in Arbeit), gilt die exportierte als abgedeckt. Umsetzung:
+   `coordinator/manual_export.py`.
