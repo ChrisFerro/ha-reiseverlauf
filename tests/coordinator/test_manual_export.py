@@ -13,13 +13,12 @@ from custom_components.reiseverlauftracker.coordinator.logbook import (
     Refill,
 )
 from custom_components.reiseverlauftracker.coordinator.manual_export import (
-    ManualContent,
     covered_trip,
-    manual_markers,
+    marker_entries,
     period_figures,
     period_stops,
 )
-from custom_components.reiseverlauftracker.export import LogbookFigures, MarkerKind, Stop, TrackPoint
+from custom_components.reiseverlauftracker.export import LogbookFigures, Stop
 
 pytestmark = pytest.mark.unit
 
@@ -77,12 +76,6 @@ def test_manual_exports_and_the_running_trip_are_no_recognised_trip() -> None:
     assert covered_trip([trip(0, 180)], at(-10), at(300), running_start=at(250)) is None
 
 
-def test_ended_trip_that_may_still_be_resumed_counts_as_its_export() -> None:
-    return_trip = trip(0, 180)
-
-    assert covered_trip([return_trip], at(-10), at(200), running_start=at(0)) is return_trip
-
-
 def test_period_stops_are_the_finished_ones_of_minimum_duration() -> None:
     book = Logbook()
     for start, end in ((10, 12), (30, 50), (90, 95), (170, None)):
@@ -119,15 +112,10 @@ def test_no_period_figures_without_a_logbook() -> None:
     assert period_figures(Logbook(), at(0), at(180), UTC, counter_start_m=0, counter_end_m=1000) is None
 
 
-def test_markers_take_the_refills_of_the_covered_trip_including_its_arrival() -> None:
+def test_marker_entries_are_those_of_the_covered_trip_including_its_arrival() -> None:
     book = Logbook()
-    book.add(at(200), Occasion.STOP, trip_start=T0, fuel=Refill(40), lat=50.5, lon=8.5)
-    return_trip = trip(0, 180)
-    points = [TrackPoint(at(0), 50.0, 8.0), TrackPoint(at(180), 51.0, 9.0)]
-    stop = Stop(at(30), at(50), lat=50.2, lon=8.2)
+    arrival = book.add(at(200), Occasion.STOP, trip_start=T0, fuel=Refill(40))
+    within = book.add(at(60), Occasion.MANUAL, fuel=Refill(10))
 
-    with_trip = manual_markers(book, ManualContent(stops=(stop,), trip=return_trip), at(0), at(180), points)
-    without = manual_markers(book, ManualContent(stops=(stop,)), at(0), at(180), points)
-
-    assert [m.kind for m in with_trip] == [MarkerKind.STOP, MarkerKind.FUEL]
-    assert [m.kind for m in without] == [MarkerKind.STOP]
+    assert marker_entries(book, at(0), at(180), trip(0, 180)) == [arrival]
+    assert marker_entries(book, at(0), at(180), None) == [within]

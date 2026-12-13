@@ -50,7 +50,7 @@ from .ferries import Ferries
 from .late_form import LateEntryForm
 from .logbook import LogbookEntry, Occasion
 from .logbook_keeper import EntryContext, LogbookKeeper
-from .manual_export import ManualContent, covered_trip, manual_markers, period_figures, period_stops
+from .manual_export import ManualContent, covered_trip, marker_entries, period_figures, period_stops
 from .map_symbols import trip_markers
 from .models import TripSnapshot
 from .places import async_place_name
@@ -234,7 +234,9 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
                 folder=folder,
                 stops=content.stops,
                 logbook=content.logbook,
-                markers=manual_markers(self.logbook.logbook, content, start, end, data[0]),
+                markers=trip_markers(
+                    content.stops, marker_entries(self.logbook.logbook, start, end, content.trip), data[0]
+                ),
             )
         await self._async_load_exports()
         self._publish()
@@ -248,14 +250,16 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
 
         A period holding one recognised trip takes those of its automatic export; any other period those within it.
         """
-        running = self.log.start if self.log is not None else None
+        running = self.log.start if self.log is not None and self.detector.phase is TripPhase.ACTIVE else None
         if (trip := covered_trip(self.exports, start, end, running)) is not None:
             return ManualContent(stops=trip.stops, logbook=trip.logbook, trip=trip)
         book = self.logbook.logbook
-        counter_start = await self.late_form.async_counters_at(start)
-        counter_end = await self.late_form.async_counters_at(end)
+        stops = period_stops(book, start, end, self.settings.min_stop_duration)
+        if not book.entries and not book.travel_costs:
+            return ManualContent(stops=stops)
+        counter_start, counter_end = await self.late_form.async_counters_at(start, end)
         return ManualContent(
-            stops=period_stops(book, start, end, self.settings.min_stop_duration),
+            stops=stops,
             logbook=period_figures(
                 book,
                 start,

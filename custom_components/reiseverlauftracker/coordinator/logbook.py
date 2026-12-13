@@ -7,6 +7,7 @@ distance measured during trips into it, so that the odometer can be carried
 forward between readings (see docs/features/feat-06-fahrtenbuch.md).
 """
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from enum import StrEnum
@@ -795,10 +796,7 @@ class Logbook:
 
     def travel_costs_by_category(self, trip_start: datetime) -> dict[CostCategory, float]:
         """Return the travel costs of a trip summed up by category, in the order of the categories."""
-        sums: dict[CostCategory, float] = {}
-        for cost in self.travel_costs_of_trip(trip_start):
-            sums[cost.category] = sums.get(cost.category, 0.0) + cost.amount
-        return {category: sums[category] for category in CostCategory if category in sums}
+        return costs_by_category(self.travel_costs_of_trip(trip_start))
 
     def travel_costs_of_trip(self, trip_start: datetime) -> list[TravelCost]:
         """Return the travel costs that belong to the trip that started at `trip_start`."""
@@ -840,15 +838,10 @@ class Logbook:
         """
         entries = self.trip_entries(trip_start)
         readings = [e for e in entries if e.odometer_km is not None and e.occasion is Occasion.TRIP_START]
-        fuel = [e.fuel for e in entries if e.fuel is not None]
-        gas = [e.gas for e in entries if e.gas is not None]
-        return TripSummary(
+        return replace(
+            refill_totals(entries),
             odometer_start_km=readings[0].odometer_km if readings else None,
             odometer_end_km=self.suggest_odometer(end_counter_m, until=until),
-            fuel_litres=sum(r.litres for r in fuel),
-            fuel_cost=sum(r.amount or 0.0 for r in fuel),
-            gas_litres=sum(r.litres for r in gas),
-            gas_cost=sum(r.amount or 0.0 for r in gas),
         )
 
     def record_stop(self, stop: RecordedStop) -> RecordedStop:
@@ -993,3 +986,23 @@ def _checked_cost(cost: TravelCost) -> TravelCost:
     if country is not None and (len(country) != 2 or not country.isalpha()):
         raise ValueError("country")
     return replace(cost, country=country or None)
+
+
+def refill_totals(entries: Sequence[LogbookEntry]) -> TripSummary:
+    """Return litres and costs of the fuel and gas refills in `entries`, without odometer readings."""
+    fuel = [e.fuel for e in entries if e.fuel is not None]
+    gas = [e.gas for e in entries if e.gas is not None]
+    return TripSummary(
+        fuel_litres=sum(r.litres for r in fuel),
+        fuel_cost=sum(r.amount or 0.0 for r in fuel),
+        gas_litres=sum(r.litres for r in gas),
+        gas_cost=sum(r.amount or 0.0 for r in gas),
+    )
+
+
+def costs_by_category(costs: Iterable[TravelCost]) -> dict[CostCategory, float]:
+    """Return `costs` summed up by category, in the order of the categories."""
+    sums: dict[CostCategory, float] = {}
+    for cost in costs:
+        sums[cost.category] = sums.get(cost.category, 0.0) + cost.amount
+    return {category: sums[category] for category in CostCategory if category in sums}
