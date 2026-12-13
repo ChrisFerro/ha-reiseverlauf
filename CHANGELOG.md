@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.9](https://github.com/ChrisFerro/ha-reiseverlauf/compare/v0.3.8...v0.3.9) (2026-12-13)
+
+
+### 🎉 What's new
+
+* **coordinator:** add logbook figures and stops to manual exports ([#67](https://github.com/ChrisFerro/ha-reiseverlauf/issues/67)) ([d0595ed](https://github.com/ChrisFerro/ha-reiseverlauf/commit/d0595ed60543289639ba7f1fc8f4f101ea9fa242))
+
 ## [0.3.8](https://github.com/ChrisFerro/ha-reiseverlauf/compare/v0.3.7...v0.3.8) (2026-11-26)
 
 
