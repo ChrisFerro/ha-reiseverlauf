@@ -166,6 +166,12 @@ Entscheidungen werden hier mit Datum eingetragen, die Frage in Abschnitt 4 wird 
   - **Später:** alle Stopps der Reise, die in der Export-Auswahl gewählt ist (wie bei den Reisekosten).
   - Die 30 begrenzen nur die Anzeige, es wird nichts verworfen.
 
+- **5.12 Land der Instanz im Formular** – entschieden (13.12.2026): Für Stellplatzkosten im Inland fehlte
+  Deutschland in `select.…_reisekosten_land`, sobald keine Reise gewählt war („Alle Exporte“) oder die Länder der
+  Reise noch nicht bekannt waren: Deutschland ist kein Mautland. Das Land der Instanz (`hass.config.country`) steht
+  deshalb immer in der Liste, nach den Ländern der Reise und vor den Mautländern. Es wird dadurch kein Mautland
+  (Standardwahl und `maut_offen` bleiben unverändert).
+
 ## 6. Entwurf der Umsetzung (zur Freigabe)
 
 Stand: 20.11.2026, an die Entscheidungen 5.1–5.11 angepasst.
@@ -227,7 +233,7 @@ Stand: 20.11.2026, an die Entscheidungen 5.1–5.11 angepasst.
   Für ältere Exporte wird das nachgeholt: beim Start von HA für die automatischen Exporte der letzten 12 Monate
   (für `maut_offen`, nacheinander), sonst sobald die Reise im Formular gewählt ist (einmal je Start von HA).
 - **Formular:** Reise über die vorhandene `select.…_export_auswahl`; dazu `select.…_reisekosten_kategorie`,
-  `select.…_reisekosten_land` (Länder der Reise zuerst, dann die Mautländer der Einstellung, „ohne Land“; Standard
+  `select.…_reisekosten_land` (Länder der Reise zuerst, dann das Land der Instanz, dann die Mautländer der Einstellung, „ohne Land“, siehe 5.12; Standard
   ist das erste Mautland der Reise, auch nach dem Wechsel der Reise), `number.…_reisekosten_betrag`, `text.…_reisekosten_notiz`,
   `date.…_reisekosten_datum`, Knöpfe `button.…_reisekosten_speichern` und `button.…_keine_maut` (schaltet um).
   Nach dem Speichern werden Betrag und Notiz geleert, Kategorie und Land bleiben (nächstes Land schnell

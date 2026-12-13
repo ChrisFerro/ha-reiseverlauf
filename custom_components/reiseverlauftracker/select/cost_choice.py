@@ -25,7 +25,7 @@ class ReiseverlaufCostCategory(SelectEntity, ReiseverlaufEntity):
 
 
 class ReiseverlaufCostCountry(SelectEntity, ReiseverlaufEntity):
-    """Country of the next travel cost: the trip's countries first, then the toll countries, then none."""
+    """Country of the next travel cost: the trip's countries, the home country, the toll countries, then none."""
 
     @property
     def options(self) -> list[str]:
