@@ -22,6 +22,10 @@ TRACKER = "device_tracker.camper_gps"
 SPEED = "sensor.camper_speed"
 METRES_PER_DEGREE_LAT = 111195.0
 
+# Every test here records a trip and renders a full export (map, profile, composite) in the executor, which takes
+# 5-10 s on a busy CI runner; the global limit of 10 s made them fail at random.
+pytestmark = pytest.mark.timeout(60)
+
 
 def set_position(hass: HomeAssistant, metres_north: float) -> None:
     """Move the tracker `metres_north` of the start point."""
