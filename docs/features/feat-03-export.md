@@ -70,7 +70,8 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 
 - Fahrt vom 31.10.2026: Strecke bis v0.1.4 109,2 km, seit v0.1.5 84,2 km (Tacho 84 km; OSRM-Abgleich 84,0 km).
 - Höhe geprüft gegen EU-DEM (25 m): GPS-Höhe weicht im Mittel 1,4 m ab (80 % innerhalb ±6 m).
-- Ein manueller Export enthält keine Halte (siehe [feat-02-halte.md](feat-02-halte.md) 4).
+- Ein manueller Export enthielt bis v0.3.8 keine Halte und keine Fahrtenbuch-Angaben (Rückreise 06.12.2026: im
+  manuellen Gesamtbild fehlten Kilometerstand, Verbrauch und Kosten); seit 13.12.2026 siehe 5.7.
 
 ## 4. Offene Fragen
 
@@ -99,3 +100,11 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 6. ~~Auswahl beim Aufräumen~~ – entschieden (09.10.2026, früher 9.12): `select.export_auswahl` (alle Exporte +
    „Alle Exporte“, aktualisiert nach Export/Löschen) und Dienst `aufraeumen` (Export, Dateitypen als
    Mehrfachauswahl inkl. Rohdaten). Keine Schalter-Entitäten für Dateitypen.
+7. ~~Halte und Fahrtenbuch im manuellen Export~~ – entschieden (13.12.2026): Liegt genau eine erkannte Reise
+   vollständig im Zeitraum (Toleranz 5 min an Anfang und Ende, keine weitere Reise und nicht die laufende im
+   Zeitraum), übernimmt der manuelle Export Halte und Fahrtenbuch-Zahlen ihres automatischen Exports; Symbole der
+   Tankstopps wie dort (Einträge der Reise inkl. Ankunft). Sonst aus dem Zeitraum: gespeicherte Halte des
+   Fahrtenbuchs ab der Mindestdauer, Kilometerstand an beiden Enden aus der letzten Ablesung plus Zählerstand zu
+   der Zeit (wie bei Nachträgen, ggf. geschätzt), Tank- und Gasstopps im Zeitraum, Reisekosten der darin
+   beginnenden Reisen und Kosten ohne Reise an seinen Tagen, Ø-Verbrauch bis zum Ende. Momentaufnahme: Nachträge
+   und Korrekturen erneuern einen manuellen Export nicht. Umsetzung: `coordinator/manual_export.py`.

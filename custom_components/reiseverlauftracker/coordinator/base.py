@@ -50,6 +50,7 @@ from .ferries import Ferries
 from .late_form import LateEntryForm
 from .logbook import LogbookEntry, Occasion
 from .logbook_keeper import EntryContext, LogbookKeeper
+from .manual_export import ManualContent, covered_trip, manual_markers, period_figures, period_stops
 from .map_symbols import trip_markers
 from .models import TripSnapshot
 from .places import async_place_name
@@ -218,6 +219,7 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
         local_start, local_end = start.astimezone(tz), end.astimezone(tz)
         end_format = "%H%M" if local_start.date() == local_end.date() else "%Y-%m-%d_%H%M"
         folder = f"{local_start:%Y-%m-%d_%H%M}-{local_end.strftime(end_format)}"
+        content = await self._async_manual_content(start, end)
         async with self._export_lock:
             info = await async_export(
                 self.hass,
@@ -230,13 +232,39 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
                 title=title,
                 automatic=False,
                 folder=folder,
-                markers=trip_markers((), self.logbook.logbook.entries_between(start, end), data[0]),
+                stops=content.stops,
+                logbook=content.logbook,
+                markers=manual_markers(self.logbook.logbook, content, start, end, data[0]),
             )
         await self._async_load_exports()
         self._publish()
         payload = event_data(self.settings, info, media_base(self.hass, self.settings))
         self.hass.bus.async_fire(EVENT_TRIP_EXPORTED, {"entry_id": self.config_entry.entry_id, **payload})
         return payload
+
+    async def _async_manual_content(self, start: datetime, end: datetime) -> ManualContent:
+        """
+        Return stops and logbook figures of a manual export (docs/features/feat-03-export.md 5.7).
+
+        A period holding one recognised trip takes those of its automatic export; any other period those within it.
+        """
+        running = self.log.start if self.log is not None else None
+        if (trip := covered_trip(self.exports, start, end, running)) is not None:
+            return ManualContent(stops=trip.stops, logbook=trip.logbook, trip=trip)
+        book = self.logbook.logbook
+        counter_start = await self.late_form.async_counters_at(start)
+        counter_end = await self.late_form.async_counters_at(end)
+        return ManualContent(
+            stops=period_stops(book, start, end, self.settings.min_stop_duration),
+            logbook=period_figures(
+                book,
+                start,
+                end,
+                dt_util.get_default_time_zone(),
+                counter_start_m=counter_start.distance_m,
+                counter_end_m=counter_end.distance_m,
+            ),
+        )
 
     def trip_titles(self) -> dict[datetime, str]:
         """Return the titles of the exported trips by their start time."""

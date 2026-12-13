@@ -30,12 +30,14 @@ erfasst Halte mit Ort und Dauer. Halte sind die Grundlage für das [Fahrtenbuch]
   Live-Strecke stimmt.
 - Fahrt vom 31.10.2026: Tanken mit zweimal Umparken (D+-Aus von 4, 4 und 7 min am selben Ort) ergab bis v0.1.4 nur
   einen Halt von 7 min, seit v0.1.5 einen Halt von 20 min.
-- Ein manueller Export ermittelt keine Halte (D+ wird aus dem Recorder nicht ausgewertet).
+- Ein manueller Export wertet D+ aus dem Recorder nicht aus; er übernimmt die im Fahrtenbuch gespeicherten Halte
+  (seit 13.12.2026, siehe [feat-03-export.md](feat-03-export.md) 5.7).
 - Die einzelnen D+-Aus-Phasen eines Halts werden nicht gespeichert (siehe [feat-06-fahrtenbuch.md](feat-06-fahrtenbuch.md) 3).
 
 ## 4. Offene Fragen
 
-1. Sollen auch manuelle Exporte Halte aus der D+-History des Recorders ermitteln?
+1. ~~Sollen auch manuelle Exporte Halte aus der D+-History des Recorders ermitteln?~~ – entschieden (13.12.2026):
+   nein; sie übernehmen die gespeicherten Halte der aufgezeichneten Reisen, siehe [feat-03-export.md](feat-03-export.md) 5.7.
 
 ## 5. Entscheidungen
 

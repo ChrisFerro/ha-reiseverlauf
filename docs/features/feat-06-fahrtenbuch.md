@@ -26,7 +26,8 @@ festgehalten, Tank- und Gasstopps mit Menge und Kosten. Daraus entstehen Verbrau
   Umparken), setzt das nächste D+-Aus denselben Halt fort (seit v0.1.5).
 - **Noch nicht gespeichert:** die einzelnen D+-Aus-Phasen innerhalb eines Halts. Für Tankstopps kann das nützlich
   sein (Zapfsäule, dann Parkplatz) und gehört zum Ausbau von `TripStop` in dieser Etappe.
-- **Manueller Export:** ermittelt keine Halte (D+ wird aus dem Recorder nicht ausgewertet).
+- **Manueller Export:** ermittelte bis v0.3.8 keine Halte (D+ wird aus dem Recorder nicht ausgewertet); seit
+  13.12.2026 mit Halten und Fahrtenbuch-Zahlen, siehe [feat-03-export.md](feat-03-export.md) 5.7.
 - **Strecke:** stimmt seit v0.1.5 mit dem Tacho überein (31.10.2026: 84,2 km laut Integration, 84 km laut Tacho,
   Kilometerstand 34299 → 34383). Der Kilometerstand aus dem Fahrtenbuch kann künftig zur Kontrolle der Strecke
   dienen.
@@ -188,7 +189,7 @@ ginge die seitdem gefahrene Strecke für den Kilometerstand verloren. Für Autom
 ### 6.6 Abgrenzung
 
 - Nicht in dieser Etappe: die einzelnen D+-Aus-Phasen innerhalb eines Halts (Abschnitt 3), Sensoren als Quelle
-  (5.1), Gasverbrauch je Tag (5.4), Fahrtenbuch-Daten in manuellen Exporten, Höhenmeter im Kraftstoff-Vorschlag
+  (5.1), Gasverbrauch je Tag (5.4), Fahrtenbuch-Daten in manuellen Exporten (inzwischen umgesetzt, siehe [feat-03-export.md](feat-03-export.md) 5.7), Höhenmeter im Kraftstoff-Vorschlag
   und Herausrechnen des Heizungsverbrauchs (5.8); die beiden letzten sind als eigenes Feature geplant, siehe
   [feat-08-verbrauchsmodell.md](feat-08-verbrauchsmodell.md).
 

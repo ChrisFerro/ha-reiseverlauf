@@ -24,6 +24,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.loader import async_get_loaded_integration
 
 from .export_runner import async_arrival_stay, async_refresh
+from .manual_export import covered_trip, marker_entries
 from .map_symbols import trip_markers
 from .trip_detector import TripPhase
 
@@ -130,8 +131,10 @@ class ExportRefresher:
                 entries = coordinator.logbook.logbook.trip_entries(info.start)
                 markers = trip_markers(logged or info.stops, entries, data[0])
             else:
-                entries = coordinator.logbook.logbook.entries_between(info.start, info.end)
-                markers = trip_markers((), entries, data[0])
+                # A manual export keeps the stops and figures of its export time (feat-03 5.7).
+                trip = covered_trip(coordinator.exports, info.start, info.end)
+                entries = marker_entries(coordinator.logbook.logbook, info.start, info.end, trip)
+                markers = trip_markers(info.stops, entries, data[0])
             if redraw and coordinator.settings.place_names:
                 stay = await async_arrival_stay(coordinator.hass, coordinator.settings, data[0])
                 info = replace(info, arrival_stay=stay)

@@ -10,6 +10,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_capture_events, a
 from pytest_homeassistant.components.recorder.common import async_wait_recording_done
 
 from custom_components.reiseverlauftracker.const import DOMAIN, EVENT_TRIP_EXPORTED
+from custom_components.reiseverlauftracker.coordinator.logbook import Occasion, Refill
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -102,6 +103,46 @@ async def test_export_period_from_history(
     exports = entry.runtime_data.coordinator.data.exports
     assert [info.automatic for info in exports] == [False]
     assert entry.runtime_data.coordinator.data.last_export is None
+
+
+async def test_manual_export_has_the_logbook_figures_of_its_period(
+    recorder_mock: object,
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    media_dir: Path,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    freezer.move_to("2026-12-06 10:00:00+00:00")
+    entry = await setup(hass, config_entry, media_dir)
+    book = entry.runtime_data.coordinator.logbook.logbook
+    book.add(dt_util.utcnow() - timedelta(hours=1), Occasion.MANUAL, odometer_km=34000)
+    start = dt_util.utcnow() - timedelta(minutes=1)
+    for step in range(1, 6):
+        freezer.tick(timedelta(minutes=1))
+        hass.states.async_set(SPEED, "50")
+        set_position(hass, 1000 * step)
+    book.add(dt_util.utcnow(), Occasion.MANUAL, fuel=Refill(40, 70.0))
+    await async_wait_recording_done(hass)
+
+    result = await call(
+        hass,
+        "exportieren",
+        {
+            "config_entry_id": entry.entry_id,
+            "von": start.isoformat(),
+            "bis": (dt_util.utcnow() + timedelta(minutes=1)).isoformat(),
+            "skala": 1,
+        },
+        response=True,
+    )
+
+    assert result is not None
+    figures = result["fahrtenbuch"]
+    assert figures["kilometerstand_start"] == 34000
+    assert figures["diesel_liter"] == 40
+    assert figures["kosten"] == 70.0
+    stats = (media_dir / "reiseverlauf" / result["ordner"]).glob("*statistik*")
+    assert "34000" in next(stats).read_text(encoding="utf-8")
 
 
 async def test_export_rejects_bad_period(
