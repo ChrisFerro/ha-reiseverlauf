@@ -77,6 +77,18 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 - **Neu-Export aus Rohdaten** (Idee, noch nicht umgesetzt): `exportieren` liest nur den Recorder. Würde es stattdessen
   `<Name>_rohdaten.json` lesen, ließen sich auch Exporte erstellen, die älter sind als die Aufbewahrungszeit des
   Recorders. Übernommen aus den früheren „Future Considerations“ in `DECISIONS.md`.
+- **Fehlende Kartenkacheln nachholen** (aufgenommen 13.12.2026): Beim automatischen Export der Rückreise vom
+  06.12.2026 fehlten Kacheln in der Karte, vermutlich wegen schlechter Internetverbindung im Wohnmobil. Der Export
+  zählt fehlende Kacheln (`missing_tiles`, `export/map.py`) und lässt sie leer, merkt sich das aber nicht. Behoben
+  wird es bisher nur von Hand mit „Karte neu zeichnen“ (siehe [feat-12-kartensymbole.md](feat-12-kartensymbole.md)
+  6.8). Zu klären:
+  1. Soll die Integration fehlende Kacheln in `export.json` vermerken und die Karte später selbst neu zeichnen?
+  2. Wann: nach festen Abständen (z. B. 30 min, 2 h, 12 h), sobald OpenStreetMap wieder erreichbar ist, oder erst
+     nach der nächsten Reise? Wie oft höchstens (Kachel-Richtlinie von OpenStreetMap: nur einzelne Läufe)?
+  3. Soll es einen Hinweis geben, z. B. Attribut an der letzten Reise, Reparatur-Hinweis in Home Assistant oder
+     Feld im Event `_beendet`, damit die Push-Nachricht „Karte unvollständig“ melden kann?
+  4. Soll eine nachträglich vervollständigte Karte eine Nachricht auslösen, oder still ersetzt werden?
+  5. Gilt das auch für manuelle Exporte und Touren?
 
 ## 5. Entscheidungen
 
