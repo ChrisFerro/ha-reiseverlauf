@@ -104,14 +104,21 @@ class TravelCostForm:
         self.coordinator.async_update_listeners()
 
     def country_options(self) -> list[str]:
-        """Return the trip's countries, then the other toll countries, then "no country"; lower-case codes."""
+        """
+        Return the country options as lower-case codes.
+
+        The trip's countries come first, then the country of the instance (a pitch at home needs it even
+        without a chosen trip, but it is no toll country), then the other toll countries, then "no country".
+        """
         trip = self.trip()
         if trip is not None:
             # Older exports learn their countries in the background; the options follow once they are known.
             self.coordinator.countries.ensure(trip)
         countries = trip.countries if trip is not None and trip.countries else ()
+        home = self.coordinator.hass.config.country
+        own = (home.upper(),) if home else ()
         edited = (cost.country,) if (cost := self.edited()) is not None and cost.country else ()
-        codes = dict.fromkeys((*countries, *self.coordinator.settings.toll_countries, *edited))
+        codes = dict.fromkeys((*countries, *own, *self.coordinator.settings.toll_countries, *edited))
         return [*(code.lower() for code in codes), COUNTRY_NONE]
 
     @property

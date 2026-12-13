@@ -180,6 +180,29 @@ async def test_pitch_without_trip_on_a_chosen_day(hass: HomeAssistant, trip: Rei
     assert hass.states.get(DAY).state == dt_util.as_local(info.start).date().isoformat()
 
 
+async def test_home_country_is_offered_without_a_trip(
+    hass: HomeAssistant, trip: ReiseverlaufDataUpdateCoordinator
+) -> None:
+    await call(hass, Platform.SELECT, SERVICE_SELECT_OPTION, CHOICE, **{ATTR_OPTION: EXPORT_CHOICE_ALL})
+    hass.config.country = None
+    trip.async_update_listeners()
+    assert "de" not in hass.states.get(COUNTRY).attributes["options"]
+
+    # The country of the instance comes before the toll countries, but is no toll country.
+    hass.config.country = "DE"
+    trip.async_update_listeners()
+    options = hass.states.get(COUNTRY).attributes["options"]
+    assert options[:2] == ["de", "at"]
+    assert options[-1] == "none"
+    assert "DE" not in trip.settings.toll_countries
+    await call(hass, Platform.SELECT, SERVICE_SELECT_OPTION, CATEGORY, **{ATTR_OPTION: "stellplatz"})
+    await call(hass, Platform.SELECT, SERVICE_SELECT_OPTION, COUNTRY, **{ATTR_OPTION: "de"})
+    await call(hass, Platform.NUMBER, SERVICE_SET_VALUE, AMOUNT, **{ATTR_VALUE: 15})
+    await call(hass, Platform.BUTTON, SERVICE_PRESS, SAVE)
+    [cost] = trip.logbook.logbook.travel_costs
+    assert (cost.trip_start, cost.category, cost.country) == (None, CostCategory.PITCH, "DE")
+
+
 async def test_actions_add_change_and_delete_costs(
     hass: HomeAssistant, trip: ReiseverlaufDataUpdateCoordinator
 ) -> None:
