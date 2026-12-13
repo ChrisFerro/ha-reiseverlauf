@@ -78,7 +78,9 @@ def period_figures(
     if not logbook.entries and not logbook.travel_costs:
         return None
     refills = refill_totals(logbook.entries_between(start, end))
-    first, last = start.astimezone(tz).date(), end.astimezone(tz).date()
+    # A period ending at midnight does not touch the following day.
+    last_moment = end - timedelta(microseconds=1) if end > start else end
+    first, last = start.astimezone(tz).date(), last_moment.astimezone(tz).date()
     costs = costs_by_category(
         c
         for c in logbook.travel_costs

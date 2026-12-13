@@ -250,8 +250,7 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
 
         A period holding one recognised trip takes those of its automatic export; any other period those within it.
         """
-        running = self.log.start if self.log is not None and self.detector.phase is TripPhase.ACTIVE else None
-        if (trip := covered_trip(self.exports, start, end, running)) is not None:
+        if (trip := covered_trip(self.exports, start, end, self.active_trip_start)) is not None:
             return ManualContent(stops=trip.stops, logbook=trip.logbook, trip=trip)
         book = self.logbook.logbook
         stops = period_stops(book, start, end, self.settings.min_stop_duration)
@@ -269,6 +268,11 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
                 counter_end_m=counter_end.distance_m,
             ),
         )
+
+    @property
+    def active_trip_start(self) -> datetime | None:
+        """Return the start of the trip that is still active; one that ended but may be resumed is not."""
+        return self.log.start if self.log is not None and self.detector.phase is TripPhase.ACTIVE else None
 
     def trip_titles(self) -> dict[datetime, str]:
         """Return the titles of the exported trips by their start time."""
@@ -347,8 +351,7 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
         if (tracker := self.hass.states.get(self.settings.tracker_entity)) is not None:
             lat, lon = _float(tracker.attributes.get(ATTR_LATITUDE)), _float(tracker.attributes.get(ATTR_LONGITUDE))
         place = await async_place_name(self.hass, self.settings, lat, lon) if lat is not None else None
-        trip_start = self.log.start if self.log is not None and self.detector.phase is TripPhase.ACTIVE else None
-        return EntryContext(trip_start=trip_start, lat=lat, lon=lon, place=place)
+        return EntryContext(trip_start=self.active_trip_start, lat=lat, lon=lon, place=place)
 
     async def async_save_logbook_form(self) -> LogbookEntry:
         """

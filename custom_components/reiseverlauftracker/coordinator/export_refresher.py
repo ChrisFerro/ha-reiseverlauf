@@ -132,7 +132,7 @@ class ExportRefresher:
                 markers = trip_markers(logged or info.stops, entries, data[0])
             else:
                 # A manual export keeps the stops and figures of its export time (feat-03 5.7).
-                trip = covered_trip(coordinator.exports, info.start, info.end)
+                trip = covered_trip(coordinator.exports, info.start, info.end, coordinator.active_trip_start)
                 entries = marker_entries(coordinator.logbook.logbook, info.start, info.end, trip)
                 markers = trip_markers(info.stops, entries, data[0])
             if redraw and coordinator.settings.place_names:

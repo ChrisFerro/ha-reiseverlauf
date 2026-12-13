@@ -119,3 +119,15 @@ def test_marker_entries_are_those_of_the_covered_trip_including_its_arrival() ->
 
     assert marker_entries(book, at(0), at(180), trip(0, 180)) == [arrival]
     assert marker_entries(book, at(0), at(180), None) == [within]
+
+
+def test_period_ending_at_midnight_leaves_out_costs_of_the_next_day() -> None:
+    book = Logbook()
+    book.add_travel_cost(date(2026, 12, 6), CostCategory.PITCH, 18.0)
+    book.add_travel_cost(date(2026, 12, 7), CostCategory.PITCH, 22.0)
+    midnight = datetime(2026, 12, 7, tzinfo=UTC)
+
+    figures = period_figures(book, at(0), midnight, UTC, counter_start_m=0, counter_end_m=1000)
+
+    assert figures is not None
+    assert figures.travel_costs == {"stellplatz": 18.0}
