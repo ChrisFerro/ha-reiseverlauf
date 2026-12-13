@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.10](https://github.com/ChrisFerro/ha-reiseverlauf/compare/v0.3.9...v0.3.10) (2026-12-13)
+
+
+### 🐛 Fixed
+
+* **travel-costs:** offer the home country in the country selection ([#72](https://github.com/ChrisFerro/ha-reiseverlauf/issues/72)) ([0fbd604](https://github.com/ChrisFerro/ha-reiseverlauf/commit/0fbd6040a7acfd51eae7f3d86b3aafbdf51be566))
+
 ## [0.3.9](https://github.com/ChrisFerro/ha-reiseverlauf/compare/v0.3.8...v0.3.9) (2026-12-13)
 
 
