@@ -103,8 +103,12 @@ Die Skalierung wirkt auf alle Bilder. Dateinamen: `<slug des Titels>` oder `trac
 7. ~~Halte und Fahrtenbuch im manuellen Export~~ – entschieden (13.12.2026): Liegt genau eine erkannte Reise
    vollständig im Zeitraum (Toleranz 5 min an Anfang und Ende, keine weitere Reise und nicht die laufende im
    Zeitraum), übernimmt der manuelle Export Halte und Fahrtenbuch-Zahlen ihres automatischen Exports; Symbole der
-   Tankstopps wie dort (Einträge der Reise inkl. Ankunft). Sonst aus dem Zeitraum: gespeicherte Halte des
-   Fahrtenbuchs ab der Mindestdauer, Kilometerstand an beiden Enden aus der letzten Ablesung plus Zählerstand zu
-   der Zeit (wie bei Nachträgen, ggf. geschätzt), Tank- und Gasstopps im Zeitraum, Reisekosten der darin
-   beginnenden Reisen und Kosten ohne Reise an seinen Tagen, Ø-Verbrauch bis zum Ende. Momentaufnahme: Nachträge
-   und Korrekturen erneuern einen manuellen Export nicht. Umsetzung: `coordinator/manual_export.py`.
+   Tankstopps wie dort (Einträge der Reise inkl. Ankunft). `export.json` merkt sich diese Reise (`covered_trip`),
+   damit „Karte neu zeichnen“ dieselben Symbole nimmt. Sonst aus dem Zeitraum: Halte ab der Mindestdauer aus den
+   automatischen Exporten der Reisen, ergänzt um die im Fahrtenbuch gespeicherten; Kilometerstand an beiden Enden
+   aus der letzten Ablesung plus Zählerstand zu der Zeit (wie bei Nachträgen, ggf. geschätzt), Tank- und Gasstopps
+   im Zeitraum, Reisekosten der darin beginnenden Reisen (gleiche Toleranz) und Kosten ohne Reise an seinen Tagen,
+   Ø-Verbrauch bis zum Ende. Momentaufnahme: Nachträge und Korrekturen erneuern einen manuellen Export nicht.
+   Bekannte Grenze: Enthält der Zeitraum außer einer exportierten Reise noch eine ohne automatischen Export
+   (fehlgeschlagen, weil ohne Bewegung, oder gerade in Arbeit), gilt die exportierte als abgedeckt. Umsetzung:
+   `coordinator/manual_export.py`.

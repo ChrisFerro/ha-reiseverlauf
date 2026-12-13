@@ -50,12 +50,25 @@ def covered_trip(
     return None
 
 
-def period_stops(logbook: Logbook, start: datetime, end: datetime, min_duration: timedelta) -> tuple[Stop, ...]:
-    """Return the finished stops of at least `min_duration` that lie within the period, oldest first."""
+def period_stops(
+    logbook: Logbook, exports: Iterable[ExportInfo], start: datetime, end: datetime, min_duration: timedelta
+) -> tuple[Stop, ...]:
+    """
+    Return the finished stops of at least `min_duration` that lie within the period, oldest first.
+
+    The stops of the automatic trip exports come first: they outlast the logbook, which forgets old stops, and
+    carry ferry marks set later. The logbook adds the stops of trips whose export has none.
+    """
+    found = {
+        s.start: Stop(start=s.start, end=s.end, place=s.place, lat=s.lat, lon=s.lon, ferry=s.ferry)
+        for s in logbook.stops
+        if s.end is not None
+    }
+    found.update({s.start: s for i in exports if i.automatic and not i.is_tour for s in i.stops})
     return tuple(
-        Stop(start=s.start, end=s.end, place=s.place, lat=s.lat, lon=s.lon, ferry=s.ferry)
-        for s in sorted(logbook.stops, key=lambda s: s.start)
-        if s.end is not None and start <= s.start and s.end <= end and s.end - s.start >= min_duration
+        stop
+        for _, stop in sorted(found.items())
+        if start <= stop.start and stop.end <= end and stop.duration >= min_duration
     )
 
 
@@ -72,8 +85,8 @@ def period_figures(
     Return the logbook figures of a period, or None while the logbook and its costs are empty.
 
     The odometer at both ends is carried forward from the last reading before it by the distance counters at
-    that time. Refills count if they were made within the period; travel costs if their trip started within it,
-    and costs without a trip if their day lies within it.
+    that time. Refills count if they were made within the period; travel costs if their trip started within it
+    (give or take the tolerance, as for a covered trip), and costs without a trip if their day lies within it.
     """
     if not logbook.entries and not logbook.travel_costs:
         return None
@@ -84,7 +97,7 @@ def period_figures(
     costs = costs_by_category(
         c
         for c in logbook.travel_costs
-        if (start <= c.trip_start <= end if c.trip_start is not None else first <= c.day <= last)
+        if (start - TRIP_MATCH_TOLERANCE <= c.trip_start <= end if c.trip_start is not None else first <= c.day <= last)
     )
     return LogbookFigures(
         odometer_start_km=logbook.suggest_odometer(counter_start_m, until=start),
@@ -98,6 +111,10 @@ def period_figures(
     )
 
 
-def marker_entries(logbook: Logbook, start: datetime, end: datetime, trip: ExportInfo | None) -> list[LogbookEntry]:
-    """Return the entries whose refills get map symbols: those of the trip, its arrival included, or of the period."""
-    return logbook.trip_entries(trip.start) if trip is not None else logbook.entries_between(start, end)
+def marker_entries(logbook: Logbook, start: datetime, end: datetime, covered: datetime | None) -> list[LogbookEntry]:
+    """
+    Return the entries whose refills get map symbols.
+
+    Those of the covered trip that started at `covered`, its arrival included, or else those of the period.
+    """
+    return logbook.trip_entries(covered) if covered is not None else logbook.entries_between(start, end)

@@ -282,6 +282,9 @@ async def test_export_contains_the_logbook_of_the_trip(
         "M",
     )
     assert payload["fahrtenbuch"] == events[0].data["fahrtenbuch"]
+    # The covered trip is stored, so a later redraw keeps the decision of export time.
+    manual = next(i for i in coordinator.exports if not i.automatic)
+    assert manual.covered_trip == info.start
 
 
 async def test_short_stops_are_remembered_with_counters_for_late_entries(

@@ -1,5 +1,6 @@
 """Tests for the stops and logbook figures of a manual export."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -84,9 +85,33 @@ def test_period_stops_are_the_finished_ones_of_minimum_duration() -> None:
         )
     book.record_stop(RecordedStop(trip_start=at(-100), start=at(-60), distance_counter_m=0, end=at(-40)))
 
-    stops = period_stops(book, at(0), at(180), MIN_STOP)
+    stops = period_stops(book, [], at(0), at(180), MIN_STOP)
 
     assert [(s.start, s.end) for s in stops] == [(at(30), at(50)), (at(90), at(95))]
+
+
+def test_period_stops_include_those_of_trip_exports_the_logbook_forgot() -> None:
+    book = Logbook()
+    book.record_stop(RecordedStop(trip_start=T0, start=at(30), distance_counter_m=0, end=at(50)))
+    # The export knows the stop as a ferry crossing, marked after the logbook stored it.
+    return_trip = replace(trip(0, 180), stops=(Stop(at(30), at(50), place="Rasthof", ferry=True),))
+    older = replace(trip(-2000, -1800), stops=(Stop(at(-1900), at(-1880), place="Kassel"),))
+
+    stops = period_stops(book, [older, return_trip], at(-2100), at(200), MIN_STOP)
+
+    assert [(s.start, s.ferry) for s in stops] == [(at(-1900), False), (at(30), True)]
+
+
+def test_travel_costs_of_a_trip_started_just_before_the_period_count() -> None:
+    book = Logbook()
+    book.add(at(-60), Occasion.MANUAL, odometer_km=34000)
+    book.add_travel_cost(date(2026, 12, 6), CostCategory.TOLL, 25.0, trip_start=at(-2))
+    book.add_travel_cost(date(2026, 12, 6), CostCategory.TOLL, 9.0, trip_start=at(-20))
+
+    figures = period_figures(book, at(0), at(180), UTC, counter_start_m=0, counter_end_m=1000)
+
+    assert figures is not None
+    assert figures.travel_costs == {"maut": 25.0}
 
 
 def test_period_figures_from_the_entries_in_the_period() -> None:
@@ -117,7 +142,7 @@ def test_marker_entries_are_those_of_the_covered_trip_including_its_arrival() ->
     arrival = book.add(at(200), Occasion.STOP, trip_start=T0, fuel=Refill(40))
     within = book.add(at(60), Occasion.MANUAL, fuel=Refill(10))
 
-    assert marker_entries(book, at(0), at(180), trip(0, 180)) == [arrival]
+    assert marker_entries(book, at(0), at(180), T0) == [arrival]
     assert marker_entries(book, at(0), at(180), None) == [within]
 
 

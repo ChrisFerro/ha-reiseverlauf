@@ -220,6 +220,7 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
         end_format = "%H%M" if local_start.date() == local_end.date() else "%Y-%m-%d_%H%M"
         folder = f"{local_start:%Y-%m-%d_%H%M}-{local_end.strftime(end_format)}"
         content = await self._async_manual_content(start, end)
+        covered = content.trip.start if content.trip is not None else None
         async with self._export_lock:
             info = await async_export(
                 self.hass,
@@ -234,9 +235,8 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
                 folder=folder,
                 stops=content.stops,
                 logbook=content.logbook,
-                markers=trip_markers(
-                    content.stops, marker_entries(self.logbook.logbook, start, end, content.trip), data[0]
-                ),
+                markers=trip_markers(content.stops, marker_entries(self.logbook.logbook, start, end, covered), data[0]),
+                covered_trip=covered,
             )
         await self._async_load_exports()
         self._publish()
@@ -253,7 +253,7 @@ class ReiseverlaufDataUpdateCoordinator(DataUpdateCoordinator[TripSnapshot]):
         if (trip := covered_trip(self.exports, start, end, self.active_trip_start)) is not None:
             return ManualContent(stops=trip.stops, logbook=trip.logbook, trip=trip)
         book = self.logbook.logbook
-        stops = period_stops(book, start, end, self.settings.min_stop_duration)
+        stops = period_stops(book, self.exports, start, end, self.settings.min_stop_duration)
         if not book.entries and not book.travel_costs:
             return ManualContent(stops=stops)
         counter_start, counter_end = await self.late_form.async_counters_at(start, end)
