@@ -56,6 +56,9 @@ filterwarnings = [
     "ignore:Setting custom ClientSession\\..* attribute is discouraged:DeprecationWarning",
     "ignore:Inheritance class .* from web\\.Application is discouraged:DeprecationWarning",
     "ignore:It is recommended to use web\\.(AppKey|RequestKey) instances for keys",
+    # backoff (pulled in by Home Assistant's frontend through aiogithubapi) still calls
+    # asyncio.iscoroutinefunction, deprecated since Python 3.14; Home Assistant 2026.12 imports it on startup.
+    "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:backoff",
 ]
 
 [tool.coverage.run]
