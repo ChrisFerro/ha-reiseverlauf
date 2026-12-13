@@ -139,6 +139,13 @@ Each trip gets its own folder named after its start time (for example `2026-10-1
 the integration uses to manage the export. Only files listed there are ever deleted. The media browser of Home Assistant shows
 only the images; all files can be downloaded from the dashboard.
 
+**Manual export and logbook:** if the period holds exactly one recognised trip in full (up to 5 minutes off at
+either end), the manual export takes its stops and logbook figures (odometer, litres, costs, average consumption,
+travel costs) and shows the same as the automatic export. For any other period the figures come from the period:
+the odometer at both ends is estimated from the last reading before it, refills within the period, travel costs of
+trips starting in it and costs without a trip on its days, stops from the recorded trips. The figures are those at
+export time; later logbook changes do not renew a manual export (export it again instead).
+
 ### Downloads
 
 The entities last trip, export selection and logbook entry have an attribute `downloads`: a list with `typ`, `name`
@@ -172,7 +179,7 @@ Costs are never shown on the map.
   the middle. A refill at a stop replaces the stop symbol; fuel and gas at the same stop stand side by side.
 - **Tour map:** start, end, one pitch per run of nights at the same place, fuel and gas stops within the tour and the
   ferries of all trips; no stops.
-- **Manual export:** start, end or pitch, fuel and gas stops; no stops and no ferry.
+- **Manual export:** the same symbols as a trip; stops and ferries only from trips the integration recorded.
 
 **Ferry:** if the vehicle moves during a stop (D+ off) and the middle of that movement lies on water in
 OpenStreetMap, the stop counts as a ferry crossing. To correct it (for example no GPS on board), choose the stop in

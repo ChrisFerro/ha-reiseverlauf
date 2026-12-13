@@ -270,6 +270,22 @@ async def test_export_contains_the_logbook_of_the_trip(
     assert stored["logbook"]["kilometerstand_ende"] == 34304
     assert events[0].data["fahrtenbuch"]["kosten"] == 70
 
+    # A manual export of the whole trip, still within the merge window, shows the same (feat-03 5.7).
+    assert coordinator.data.status is TripStatus.MERGEABLE
+    log = await coordinator.async_raw_log(info)
+    assert log is not None
+    payload = await coordinator.async_export_period(
+        log.export_inputs(),
+        info.start - timedelta(minutes=2),
+        info.end + timedelta(minutes=2),
+        coordinator.settings,
+        "M",
+    )
+    assert payload["fahrtenbuch"] == events[0].data["fahrtenbuch"]
+    # The covered trip is stored, so a later redraw keeps the decision of export time.
+    manual = next(i for i in coordinator.exports if not i.automatic)
+    assert manual.covered_trip == info.start
+
 
 async def test_short_stops_are_remembered_with_counters_for_late_entries(
     hass: HomeAssistant,

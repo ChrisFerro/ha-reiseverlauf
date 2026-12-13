@@ -194,7 +194,7 @@ neues Feature bekommt die nächste freie Nummer; Nummern werden nicht neu vergeb
 | Nr.     | Feature                  | Dokument                                                                      | Etappe | Stand                     |
 | ------- | ------------------------ | ----------------------------------------------------------------------------- | ------ | ------------------------- |
 | Feat-01 | Reiseerkennung           | [feat-01-reiseerkennung.md](features/feat-01-reiseerkennung.md)               | 1, 3   | umgesetzt                 |
-| Feat-02 | Halte und Live-Werte     | [feat-02-halte.md](features/feat-02-halte.md)                                 | 3      | umgesetzt, 1 Frage offen  |
+| Feat-02 | Halte und Live-Werte     | [feat-02-halte.md](features/feat-02-halte.md)                                 | 3      | umgesetzt                 |
 | Feat-03 | Export und Verwaltung    | [feat-03-export.md](features/feat-03-export.md)                               | 2, 3   | umgesetzt                 |
 | Feat-04 | Push-Benachrichtigung    | [feat-04-push-benachrichtigung.md](features/feat-04-push-benachrichtigung.md) | 4      | umgesetzt                 |
 | Feat-05 | Dashboard und Migration  | [feat-05-dashboard.md](features/feat-05-dashboard.md)                         | 5      | umgesetzt                 |

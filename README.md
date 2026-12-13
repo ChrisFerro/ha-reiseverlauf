@@ -212,6 +212,14 @@ Die Bilder sind im Medienbrowser unter **Medien → Lokale Medien** zu finden. G
 herunterladen (siehe [Downloads](#downloads)). Die Integration löscht nur Dateien, die in `export.json` stehen;
 eigene Dateien im Ordner bleiben erhalten.
 
+**Manueller Export und Fahrtenbuch:** Liegt im Zeitraum genau eine erkannte Reise vollständig (bis zu 5 Minuten
+Abweichung an Anfang und Ende), übernimmt der manuelle Export deren Halte und Fahrtenbuch-Angaben
+(Kilometerstand, Liter, Kosten, Ø-Verbrauch, Reisekosten); er zeigt dann dasselbe wie der automatische Export. Für
+jeden anderen Zeitraum rechnet die Integration aus dem Zeitraum: Kilometerstand am Anfang und Ende aus der letzten
+Ablesung davor (geschätzt), Tank- und Gasstopps im Zeitraum, Reisekosten der Reisen, die darin beginnen, sowie Kosten
+ohne Reise an seinen Tagen, Halte aus den aufgezeichneten Reisen. Die Werte gelten zum Zeitpunkt des Exports;
+spätere Nachträge erneuern einen manuellen Export nicht (dafür erneut exportieren).
+
 In der Export-Auswahl tragen manuelle Exporte das Kennzeichen „Manuell“ (z. B. `31.10.26 14:00 · Manuell · Fahrt
 Pullach zum…`), Touren „Tour“; automatisch erkannte Reisen haben keines. Das Attribut `exporte` der Export-Auswahl
 listet alle Exporte mit `auswahl`, `titel`, `ordner`, `art` (`reise`/`tour`), `automatisch`, `start`, `ende`,
@@ -625,7 +633,8 @@ vorkommen. Kosten stehen nicht auf der Karte.
 | Fähre      | Überfahrt gestrichelt in Blau, Schiff in der Mitte                   | Fähren aller Reisen                  |
 
 Ein Tankstopp an einem Halt ersetzt dessen Halt-Symbol; Diesel und Gas am selben Halt stehen nebeneinander. Der
-manuelle Export zeigt Start, Ziel bzw. Stellplatz und die Tank- und Gasstopps, aber keine Halte und keine Fähre.
+manuelle Export zeigt dieselben Symbole wie eine Reise; Halte und Fähren nur aus Reisen, die die Integration
+aufgezeichnet hat (siehe [Ablage](#ablage)).
 
 **Fähre:** Bewegt sich das Fahrzeug während eines Halts (D+ aus) und liegt die Mitte dieser Bewegung laut
 OpenStreetMap auf dem Wasser, gilt der Halt als Fährfahrt. Erkennt die Integration eine Fähre nicht (z. B. kein GPS

@@ -26,7 +26,7 @@ from .late_entry import (
 )
 from .logbook import LogbookEntry, Occasion, RecordedStop, Refill
 from .places import async_place_name
-from .trip_log import TripLog
+from .trip_log import TrackCounters, TripLog
 
 if TYPE_CHECKING:
     from .base import ReiseverlaufDataUpdateCoordinator
@@ -136,6 +136,19 @@ class LateEntryForm:
         if point.estimated and odometer_km is None:
             raise ValueError("odometer")
         return await keeper.async_add_late(point, odometer_km=odometer_km, fuel=fuel, gas=gas)
+
+    async def async_counters_at(self, *times: datetime) -> list[TrackCounters]:
+        """Return the logbook counters at each time without looking up a place, loading each track once."""
+        spans = self._spans()
+        tracks: dict[datetime, TripLog | None] = {}
+        counters = []
+        for time in times:
+            span = containing_trip(spans, time)
+            if span is not None and span.start not in tracks:
+                tracks[span.start] = await self._async_track(span)
+            track = tracks[span.start] if span is not None else None
+            counters.append(resolve_time(time, self.coordinator.logbook.logbook, spans, track).counters)
+        return counters
 
     async def async_point_at(self, time: datetime, *, exclude: str | None = None) -> LatePoint:
         """Return counters, position and place at a free time; `exclude` is an entry being moved."""
