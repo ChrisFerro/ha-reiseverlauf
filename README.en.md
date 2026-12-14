@@ -1,8 +1,30 @@
+<!-- ha-marketplace:exclude-start -->
+
 # Trip History Tracker for Motorhomes
 
 [![GitHub Release][releases-shield]][releases]
 [![License][license-shield]](LICENSE)
-[![hacs][hacsbadge]][hacs]
+
+<!-- ha-marketplace:exclude-end -->
+
+<!-- blueprint-origin:start -->
+<!-- Optional: move or delete this block. If you keep the seals, leave them unchanged; the sentence is yours.
+     The release notes get them from .github/release-notes/footer.md. -->
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#cared-for">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-light.svg" alt="Cared for by a person" width="120" height="120" align="right">
+  </picture>
+</a>
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#built-to-last">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-light.svg" alt="Built to last, HA Blueprint" width="120" height="120" align="right">
+  </picture>
+</a>
+
+AI tools help build this. Deciding what goes in and keeping it working still takes a person's time.
+<!-- blueprint-origin:end -->
 
 [Deutsche Version](README.md)
 
@@ -43,7 +65,6 @@ blueprint then sends a push notification with the composite image to your phone.
 ## Requirements
 
 - Home Assistant 2026.11 or newer
-- [HACS](https://hacs.xyz/)
 - Entities for:
   - **D+** – a `sensor` (for example with `ON`/`OFF`) or `binary_sensor` that is on while the engine runs
   - **Position** – a `device_tracker` with latitude and longitude
@@ -51,16 +72,18 @@ blueprint then sends a push notification with the composite image to your phone.
   - **Altitude** (optional) – a sensor in metres
 - For push notifications: the Home Assistant Companion app on the phone
 
-## Installation
-
-1. Open HACS, top right **⋮ → Custom repositories**.
-2. Add `https://github.com/ChrisFerro/ha-reiseverlauf` with the type **Integration**.
-3. Search for **Reiseverlauf Tracker für Wohnmobile** and download it.
-4. Restart Home Assistant.
-
 <!-- ha-marketplace:exclude-start -->
 
-[![Open the repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChrisFerro&repository=ha-reiseverlauf&category=integration)
+## Installation
+
+1. Open **Settings → Marketplace**.
+2. Add `https://github.com/ChrisFerro/ha-reiseverlauf` as a custom repository with the category **Integration**. The
+   Marketplace asks you to connect a GitHub account for repositories outside its catalog.
+3. Open **Reiseverlauf Tracker für Wohnmobile** and select **Download**. The first installation needs no restart.
+
+An installation made through HACS earlier carries over to the Marketplace on its own.
+
+[![Open the repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ChrisFerro&repository=ha-reiseverlauf&category=integration)
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -306,8 +329,6 @@ positions.
 MIT, see [LICENSE](LICENSE). The bundled DejaVu Sans font has its own license. Map data © OpenStreetMap
 contributors.
 
-[hacs]: https://github.com/hacs/integration
-[hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
 [license-shield]: https://img.shields.io/github/license/ChrisFerro/ha-reiseverlauf.svg?style=for-the-badge
 [releases-shield]: https://img.shields.io/github/release/ChrisFerro/ha-reiseverlauf.svg?style=for-the-badge
 [releases]: https://github.com/ChrisFerro/ha-reiseverlauf/releases

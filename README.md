@@ -1,9 +1,31 @@
+<!-- ha-marketplace:exclude-start -->
+
 # Reiseverlauf Tracker für Wohnmobile
 
 [![GitHub Release][releases-shield]][releases]
 [![GitHub Activity][commits-shield]][commits]
 [![License][license-shield]](LICENSE)
-[![hacs][hacsbadge]][hacs]
+
+<!-- ha-marketplace:exclude-end -->
+
+<!-- blueprint-origin:start -->
+<!-- Optional: move or delete this block. If you keep the seals, leave them unchanged; the sentence is yours.
+     The release notes get them from .github/release-notes/footer.md. -->
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#cared-for">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-light.svg" alt="Cared for by a person" width="120" height="120" align="right">
+  </picture>
+</a>
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#built-to-last">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-light.svg" alt="Built to last, HA Blueprint" width="120" height="120" align="right">
+  </picture>
+</a>
+
+KI-Werkzeuge helfen beim Bauen. Zu entscheiden, was hineinkommt, und es am Laufen zu halten, kostet trotzdem die Zeit eines Menschen.
+<!-- blueprint-origin:end -->
 
 [English version](README.en.md)
 
@@ -47,7 +69,6 @@ mit dem Gesamtbild aufs Handy.
 ## Voraussetzungen
 
 - Home Assistant 2026.11 oder neuer
-- [HACS](https://hacs.xyz/)
 - Entitäten für:
   - **D+** – ein `sensor` (z. B. mit `ON`/`OFF`) oder `binary_sensor`, der bei laufendem Motor „Ein“ ist
   - **Position** – ein `device_tracker` mit Breiten- und Längengrad
@@ -55,16 +76,19 @@ mit dem Gesamtbild aufs Handy.
   - **Höhe** (optional) – ein Sensor in Metern
 - Für die Push-Nachricht: die Home-Assistant-Companion-App auf dem Handy
 
-## Installation
-
-1. HACS öffnen, oben rechts **⋮ → Benutzerdefinierte Repositories**.
-2. `https://github.com/ChrisFerro/ha-reiseverlauf` mit dem Typ **Integration** hinzufügen.
-3. **Reiseverlauf Tracker für Wohnmobile** suchen und herunterladen.
-4. Home Assistant neu starten.
-
 <!-- ha-marketplace:exclude-start -->
 
-[![Repository in HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChrisFerro&repository=ha-reiseverlauf&category=integration)
+## Installation
+
+1. **Einstellungen → Marketplace** öffnen.
+2. `https://github.com/ChrisFerro/ha-reiseverlauf` als benutzerdefiniertes Repository mit der Kategorie **Integration**
+   hinzufügen. Für Repositories außerhalb seines Katalogs bittet der Marketplace, ein GitHub-Konto zu verbinden.
+3. **Reiseverlauf Tracker für Wohnmobile** öffnen und **Herunterladen** wählen. Ein Neustart ist bei der ersten
+   Installation nicht nötig.
+
+Eine frühere Installation über HACS geht von selbst in den Marketplace über.
+
+[![Repository im Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ChrisFerro&repository=ha-reiseverlauf&category=integration)
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -723,8 +747,6 @@ MIT, siehe [LICENSE](LICENSE). Die mitgelieferte Schrift DejaVu Sans steht unter
 
 [commits-shield]: https://img.shields.io/github/commit-activity/y/ChrisFerro/ha-reiseverlauf.svg?style=for-the-badge
 [commits]: https://github.com/ChrisFerro/ha-reiseverlauf/commits/main
-[hacs]: https://github.com/hacs/integration
-[hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
 [license-shield]: https://img.shields.io/github/license/ChrisFerro/ha-reiseverlauf.svg?style=for-the-badge
 [releases-shield]: https://img.shields.io/github/release/ChrisFerro/ha-reiseverlauf.svg?style=for-the-badge
 [releases]: https://github.com/ChrisFerro/ha-reiseverlauf/releases
