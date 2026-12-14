@@ -146,14 +146,12 @@ This approach means this project only needs to maintain a minimal set of depende
 ```json
 {
   "name": "Integration Name",
-  "homeassistant": "2025.11.0",
-  "hacs": "2.0.5"
+  "homeassistant": "2026.11.0"
 }
 ```
 
 - ❌ **No Python dependencies** - only metadata
-- ✅ Minimum Home Assistant version
-- ✅ Minimum HACS version
+- ✅ Minimum Home Assistant version, read by the Marketplace
 
 ### manifest.json
 
@@ -166,4 +164,4 @@ This approach means this project only needs to maintain a minimal set of depende
 - ✅ **Python package dependencies**
 - ✅ Installed by Home Assistant
 
-**No duplication needed!** `hacs.json` only contains version constraints for HA/HACS, not Python packages.
+**No duplication needed!** `hacs.json` names the minimum Home Assistant version, not Python packages.

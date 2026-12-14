@@ -7,6 +7,8 @@
     "repository": "ha-reiseverlauf",
     "author": "ChrisFerro @ChrisFerro"
   },
-  "skipped": [],
+  "skipped": [
+    "codeql-port-probe-alert"
+  ],
   "reviewed": "7af5d432827d97d4ff7fe0685dbbbf9cd39e739c"
 }
