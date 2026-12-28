@@ -63,7 +63,7 @@ concisely by design, so this only matters for `script/test`, the one command her
 ### Other scripts
 
 ```bash
-script/develop           # take over Home Assistant on :8123, debugpy on :5678 (see below)
+script/develop           # take over this checkout's Home Assistant, on :8123 or the next free port (see below)
 script/ha                # query and control the running instance (see below)
 script/ha-env            # Home Assistant environments: list, add/remove latest, beta or a pinned custom, use one, refresh
 script/setup/seed-auth   # mint the token script/ha uses — run by script/develop
@@ -80,7 +80,7 @@ script/ha-version-sync   # align the pinned Home Assistant version across config
 script/setup/toolchain   # install the tools mise.toml pins (--install-mise: mise itself too) — run by bootstrap
 script/setup/agent-plugins # install the haci plugins at the tag .claude/settings.json pins (--check: the 3 agents agree)
 script/haci-vendor       # copy the haci rules of the release v1 points at into .agents/instructions/ (--check)
-script/setup/github      # apply the GitHub settings and .github/rulesets/ (--dry-run first) — see REPOSITORY_SETUP.md
+script/setup/github      # apply the GitHub settings and .github/rulesets/ (--dry-run first; --built-on-topic: only with the developer's yes) — see REPOSITORY_SETUP.md
 script/secret-scan       # betterleaks over --staged changes (the commit hook), a --range, or --all of the history
 script/clean             # remove caches, logs, build artifacts
 script/prune-blueprint   # list (--apply: remove) blueprint-only leftovers; ignore them and project-owned paths in .templatesyncignore
@@ -100,7 +100,8 @@ job proves less than it looks. What it checks, and why `ignore` is never the fix
 
 `script/architecture-check` enforces a handful of AGENTS.md rules that are source-pattern violations rather than
 runtime behaviour: `EntityDescription` hardcoding `name=`/`icon=` instead of `translation_key`, a banned
-`device_trigger.py`/`device_condition.py`/`device_action.py` file, an unscoped `async_get_device()` call. It resolves
+`device_trigger.py`/`device_condition.py`/`device_action.py` file, an unscoped `async_get_device()` call, and an
+import of Home Assistant or the rest of the integration in `api/` or `logic/`. It resolves
 tracked and untracked, non-ignored integration files with `git ls-files`, not a hardcoded domain, so the same script
 runs unmodified in the template repository and in initialized integrations. It follows common import aliases, local
 subclasses, literal dictionary unpacking, and known `DeviceRegistry` receivers. General `**kwargs`, factories, and
@@ -257,7 +258,6 @@ Two layers, both sourced by the lifecycle scripts:
 | ----------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `HA_VERSION`            | `minimum` | `latest` or `beta`: the environment bootstrap builds and activates instead; one particular release only by hand, `script/ha-env add custom <version>`                      |
 | `HA_ENVS`               | `minimum` | environments bootstrap installs, e.g. `minimum latest beta` — [testing a newer release](../../../docs/development/CUSTOMIZATION.md#testing-against-a-newer-home-assistant) |
-| `HA_INSTALL_HACS`       | `1`       | `0` skips the HACS install; ignored from 2026.11, which has the Marketplace built in                                                                                       |
 | `APT_UPDATE`            | `0`       | `1` runs `apt-get update && upgrade` during setup                                                                                                                          |
 | `INSTALL_AGENT_PLUGINS` | `1`       | `0` stops bootstrap installing the agent plugins the repository enables; the check that the agents' settings agree still runs                                              |
 
@@ -267,22 +267,26 @@ Changes require **Dev Containers: Rebuild Container**. These files are not visib
 Scripts under `script/` read the **process** environment and do not source these files. Variables that steer them are
 therefore set in a hook — `script/hooks/develop.pre.sh` for anything `script/develop` runs:
 
-| Variable            | Default                 | Effect                                              |
-| ------------------- | ----------------------- | --------------------------------------------------- |
-| `HA_DEV_TOKEN`      | `1`                     | `0` skips minting the `script/ha` token entirely    |
-| `HA_DEV_TOKEN_DAYS` | `30`                    | token lifetime; it rotates once under 7 days remain |
-| `HA_URL`            | `http://127.0.0.1:8123` | which instance `script/ha` talks to                 |
-| `HA_TOKEN`          | the seeded token file   | authenticate `script/ha` as someone else            |
+| Variable            | Default                              | Effect                                              |
+| ------------------- | ------------------------------------ | --------------------------------------------------- |
+| `HA_DEV_TOKEN`      | `1`                                  | `0` skips minting the `script/ha` token entirely    |
+| `HA_DEV_TOKEN_DAYS` | `30`                                 | token lifetime; it rotates once under 7 days remain |
+| `HA_PORT`           | `8123`, else next free               | exactly this HTTP port, or the start fails          |
+| `HA_DEBUGPY_PORT`   | `5678`, else next free               | the same for debugpy                                |
+| `HA_URL`            | the recorded port                    | which instance `script/ha` talks to                 |
+| `HA_TOKEN`          | the seeded token file, loopback only | authenticate `script/ha` as someone else            |
 
 ## Template sync
 
-A weekly workflow opens a pull request with upstream blueprint changes. It uses `-X theirs`, so **the template version
-wins** on any file both sides changed — the PR is always mergeable, and the diff shows your version being replaced.
-Review before merging.
+A weekly workflow opens a pull request with upstream blueprint changes. It does not merge local changes: with no common
+ancestor and `-X theirs`, **the template version wins wherever a synced file differs**, even one the template has not
+touched. The PR is always mergeable, so only its diff shows what gets reverted. Review before merging.
 
-- To permanently own a file, add it to `.templatesyncignore` (gitignore glob syntax). Do that rather than resolving the
-  same conflict every week.
+- To keep a local change, add the file to `.templatesyncignore` (gitignore glob syntax) and, where an open sync PR
+  already reverts it, restore it on that PR's branch before merging. Restoring without the entry lasts until the next sync.
 - Do not add generated or personal files — untracked files are never touched by sync anyway.
+- A file deleted locally comes back; a file the template deleted stays, except the retired paths
+  `script/prune-blueprint` removes.
 - Workflow files under `.github/workflows/` only sync when a `TEMPLATE_SYNC_TARGET_PAT` secret with `workflows: write`
   exists; otherwise those updates are skipped with a notice in the run summary.
 - A version pin the repository's own bots raised further than the template survives the sync:
@@ -293,6 +297,8 @@ Review before merging.
   step of `template-sync.yml`, and listed in `.templatesyncignore` — the same copy-by-hand caveat applies.
 - Changes the sync cannot deliver — to excluded files such as `AGENTS.md`, or steps a repository has to take itself —
   are carried over with [`blueprint-update`](../blueprint-update/SKILL.md) and `script/blueprint-update`.
+- `template-sync-manual-steps.yml` comments on the sync pull request which manual steps are open;
+  `script/manual-steps` names them locally.
 
 Background, recovery procedures, and the default exclusion list are in
 [`docs/development/CUSTOMIZATION.md`](../../../docs/development/CUSTOMIZATION.md).
